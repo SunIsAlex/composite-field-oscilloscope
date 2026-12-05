@@ -68,6 +68,7 @@
       const readyPromise = (async () => {
         await document.fonts.ready;
         await eng.preloadFormulas(window.__LATEX_SVGS__);
+        await eng.preloadInlineFormulas(window.__INLINE_LATEX__);
       })();
 
       window.__seekTo = async function (timeSec) {

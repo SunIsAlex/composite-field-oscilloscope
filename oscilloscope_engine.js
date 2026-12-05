@@ -58,6 +58,7 @@
 
       // Cache rasterized MathJax SVG canvases
       this.texCache = new Map();
+      this.inlineCache = new Map();
     }
 
     _buildBackdrop() {
@@ -137,6 +138,43 @@
               w: targetW,
               h: targetH,
             });
+          } finally {
+            URL.revokeObjectURL(url);
+          }
+        })
+      );
+    }
+
+    async preloadInlineFormulas(inlineDict) {
+      const entries = Object.entries(inlineDict || {});
+      const EX_PX = 18.2; // crisp match to 35px Noto Serif SC x-height
+      await Promise.all(
+        entries.map(async ([expr, info]) => {
+          const cleanSvg = info.svg
+            .replace(/<svg /, '<svg xmlns="http://www.w3.org/2000/svg" ')
+            .replace(/currentColor/g, '#FFFFFF');
+          const blob = new Blob([cleanSvg], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          try {
+            const img = await new Promise((resolve, reject) => {
+              const im = new Image();
+              im.onload = () => resolve(im);
+              im.onerror = reject;
+              im.src = url;
+            });
+            const targetW = Math.max(4, Math.round(info.wEx * EX_PX));
+            const targetH = Math.max(4, Math.round(info.hEx * EX_PX));
+            const vaPx = (info.vaEx || 0) * EX_PX;
+
+            // Render at 2x internally for razor sharpness
+            const off = makeCanvas(targetW * 2, targetH * 2);
+            const octx = off.getContext('2d');
+            octx.drawImage(img, 0, 0, targetW * 2, targetH * 2);
+            octx.globalCompositeOperation = 'source-in';
+            octx.fillStyle = COL_UI;
+            octx.fillRect(0, 0, targetW * 2, targetH * 2);
+
+            this.inlineCache.set(expr, { canvas: off, w: targetW, h: targetH, vaPx });
           } finally {
             URL.revokeObjectURL(url);
           }
@@ -547,36 +585,68 @@
       ctx.restore();
     }
 
-    // Bottom-left glass-fixed subtitle bar with vertical phosphor light bar + dark scrim
+    // Bottom-left glass-fixed subtitle bar with inline MathJax SVG rendering (zero exposed raw LaTeX)
     drawSubtitles(lines) {
       if (!lines || !lines.length) return;
       const ctx = this.uiCtx;
       const barX = 76;
-      const lineH = 44;
+      const lineH = 58;
       const totalH = lines.length * lineH;
-      const baseY = H - 56 - totalH;
+      const baseY = H - 36 - totalH;
 
       ctx.save();
       // Scrim protects subtitle legibility against any trace behind glass
       const grad = ctx.createLinearGradient(0, baseY - 26, 0, H);
       grad.addColorStop(0, 'rgba(1, 4, 2, 0.0)');
-      grad.addColorStop(0.28, 'rgba(1, 5, 2, 0.84)');
-      grad.addColorStop(1, 'rgba(1, 4, 2, 0.94)');
+      grad.addColorStop(0.26, 'rgba(1, 5, 2, 0.86)');
+      grad.addColorStop(1, 'rgba(1, 4, 2, 0.95)');
       ctx.fillStyle = grad;
       ctx.fillRect(0, baseY - 28, W, H - (baseY - 28));
 
       // Thin vertical phosphor bar (per STYLE.md §4)
       ctx.fillStyle = COL_UI;
       ctx.globalAlpha = 0.72;
-      ctx.fillRect(barX, baseY + 4, 3, totalH - 6);
+      ctx.fillRect(barX, baseY + 6, 3, totalH - 8);
 
-      ctx.font = '500 37px "Noto Serif SC", "STIX Two Text", serif';
+      ctx.font = '500 35px "Noto Serif SC", "STIX Two Text", serif';
       ctx.fillStyle = COL_UI;
       ctx.globalAlpha = 0.96;
       ctx.textAlign = 'left';
-      ctx.textBaseline = 'top';
+      ctx.textBaseline = 'alphabetic';
+
+      const parseTokens = (line) => {
+        const out = [];
+        const re = /\$([^$]+)\$/g;
+        let last = 0;
+        let m;
+        while ((m = re.exec(line)) !== null) {
+          if (m.index > last) out.push({ kind: 'text', val: line.slice(last, m.index) });
+          out.push({ kind: 'math', val: m[1] });
+          last = m.index + m[0].length;
+        }
+        if (last < line.length) out.push({ kind: 'text', val: line.slice(last) });
+        return out;
+      };
+
       lines.forEach((ln, i) => {
-        ctx.fillText(ln, barX + 20, baseY + i * lineH);
+        const baselineY = baseY + i * lineH + 38;
+        let curX = barX + 20;
+        for (const tok of parseTokens(ln)) {
+          if (tok.kind === 'text') {
+            ctx.fillText(tok.val, curX, baselineY);
+            curX += ctx.measureText(tok.val).width;
+          } else {
+            const item = this.inlineCache.get(tok.val);
+            if (item) {
+              const drawY = baselineY - item.h - item.vaPx;
+              ctx.drawImage(item.canvas, curX + 4, drawY, item.w, item.h);
+              curX += item.w + 8;
+            } else {
+              ctx.fillText(tok.val, curX, baselineY);
+              curX += ctx.measureText(tok.val).width;
+            }
+          }
+        }
       });
       ctx.restore();
     }
