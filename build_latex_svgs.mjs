@@ -42,6 +42,10 @@ const FORMULAS = {
   eq_s08_feq: String.raw`m\frac{dv}{dt} = iqBv + \underbrace{qE - img}_{F_{\mathrm{eq}}},\qquad v_p = \frac{F_{\mathrm{eq}}}{qB}`,
   eq_s08_rotated: String.raw`m\frac{dv'}{dt} = iqBv' - iF_{\mathrm{eq}} \;\Longrightarrow\; d_{\max} = \frac{2m F_{\mathrm{eq}}}{q^2 B^2}`,
   eq_s09_master: String.raw`v(t) = v_p + (v_0 - v_p)\,e^{i\frac{qB}{m}t}`,
+  eq_s10_step1: String.raw`\mathbf{F}_{\mathrm{eq}} = q\mathbf{E} + m\mathbf{g},\qquad F_{\mathrm{eq}} = \sqrt{(qE)^2 + (mg)^2}`,
+  eq_s10_step2: String.raw`\mathbf{v}_0 = \mathbf{v}_1 + \mathbf{v}_2,\quad q v_1 B = F_{\mathrm{eq}} \;\Longrightarrow\; v_1 = \frac{F_{\mathrm{eq}}}{qB}`,
+  eq_s10_step3: String.raw`\mathbf{v}_2 = \mathbf{v}_0 - \mathbf{v}_1,\quad q v_2 B = m\frac{v_2^2}{R} \;\Longrightarrow\; R = \frac{m v_2}{qB},\; T = \frac{2\pi m}{qB}`,
+  eq_s10_step4: String.raw`v_{\max} = v_1 + v_2,\quad v_{\min} = |v_1 - v_2|,\quad d_{\max} = 2R = \frac{2m F_{\mathrm{eq}}}{q^2 B^2}`,
 };
 
 const result = {};

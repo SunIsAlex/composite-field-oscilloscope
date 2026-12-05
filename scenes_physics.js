@@ -1286,6 +1286,212 @@
       ],
       '1.00 s/div',
       '1.00 V/div',
+      'RUN'
+    );
+  }
+
+  // =========================================================================
+  // SCENE 10: High-School Gaokao Standard Written Process for "配速法" + CRT Power-Off
+  // =========================================================================
+  function renderS10(eng, t, meta) {
+    const sc = meta.scenes.S10;
+    const bs = beatsOfScene(meta, 'S10');
+    const lt = t - sc.start;
+    const b1 = bs[0].start;
+    const b2 = bs[1].voice_start;
+    const b3 = bs[2].voice_start;
+    const b4 = bs[3].voice_start;
+    const b5 = bs[4].voice_start;
+
+    const cam = { cx: 0, cy: 0, zoom: 1.0, rotDeg: 0, sx: 1520, sy: 560 };
+    eng.drawGraticule(cam, 0.72);
+
+    // Header on glass top-left
+    const headAlpha = easeOutCubic(lt / 0.9);
+    eng.drawTextScreen('考场实战 · 高中「配速法」标准书写四步法', 60, 32, {
+      font: '600 36px "Noto Serif SC", serif',
+      alpha: 0.96 * headAlpha,
+      scrim: true,
+    });
+    eng.drawTextScreen('GAOKAO WRITTEN RUBRIC — EQUIVALENT FORCE + VELOCITY DECOMPOSITION', 62, 78, {
+      font: 'italic 400 19px "STIX Two Text", serif',
+      alpha: 0.78 * headAlpha,
+    });
+
+    const activeStep = t < b2 ? 1 : t < b3 ? 2 : t < b4 ? 3 : 4;
+    const drawStepRow = (stepIdx, y0, tStart, heading, eqKey, eqScale) => {
+      if (t < tStart) return;
+      const u = easeOutCubic((t - tStart) / 0.9);
+      const isAct = activeStep === stepIdx || t >= b5;
+      const ch = isAct ? 'amber' : 'ui';
+
+      // Soft card scrim
+      eng.uiCtx.save();
+      eng.uiCtx.fillStyle = `rgba(1, 7, 3, ${(0.76 * u).toFixed(3)})`;
+      eng.uiCtx.fillRect(56, y0, 1085, 166);
+      eng.uiCtx.restore();
+
+      // Left vertical status stripe
+      const stripeCtx = isAct ? eng.amberCtx : eng.uiCtx;
+      stripeCtx.save();
+      stripeCtx.fillStyle = isAct ? '#FFB547' : '#4DFF88';
+      stripeCtx.globalAlpha = (isAct ? 0.92 : 0.45) * u;
+      stripeCtx.fillRect(56, y0 + 8, 4, 150);
+      stripeCtx.restore();
+
+      eng.drawTextScreen(heading, 76, y0 + 12, {
+        channel: ch,
+        font: '600 23px "Noto Serif SC", serif',
+        alpha: (isAct ? 0.98 : 0.84) * u,
+      });
+
+      eng.drawLatex(eqKey, 84, y0 + 50, {
+        scale: eqScale,
+        progress: u,
+        tint: isAct ? 'amber' : 'ui',
+        alpha: (isAct ? 0.98 : 0.85) * u,
+      });
+    };
+
+    drawStepRow(1, 120, b1, '一、合恒力：求电场力与重力的等效合力（写清大小与方向）', 'eq_s10_step1', 0.78);
+    drawStepRow(
+      2,
+      304,
+      b2,
+      '二、配平衡：设 v₀ = v₁ + v₂（静止则引入等大反向 ±v₁），分运动① 匀速直线',
+      'eq_s10_step2',
+      0.74
+    );
+    drawStepRow(
+      3,
+      488,
+      b3,
+      '三、算圆周：求出剩余速度 v₂ = v₀ - v₁，列向心力式 → 分运动② 匀速圆周',
+      'eq_s10_step3',
+      0.72
+    );
+    drawStepRow(
+      4,
+      672,
+      b4,
+      '四、叠极值：直接写出合速率极值与静止释放沿等效场最大偏距',
+      'eq_s10_step4',
+      0.74
+    );
+
+    // Right-side live synchronized physics diagram centered cleanly at axis intersection (0, 0)
+    const oScr = eng.w2s(0, 0, cam);
+    if (t < b2) {
+      // Step 1: Equivalent constant force F_eq downward from (0, 0)
+      drawFieldLinesAmber(eng, cam, -90, 120, 0.16);
+      eng.drawHotSpot(oScr[0], oScr[1], 7.0, 1.0);
+      const eTip = eng.w2s(90, 0, cam);
+      const gTip = eng.w2s(0, -120, cam);
+      const eqTip = eng.w2s(90, -120, cam);
+      eng.drawVectorScreen(oScr[0], oScr[1], eTip[0], eTip[1], { channel: 'ui', width: 2.0, alpha: 0.7 });
+      eng.drawVectorScreen(oScr[0], oScr[1], gTip[0], gTip[1], { channel: 'ui', width: 2.0, alpha: 0.7 });
+      eng.drawBeamCurve([eTip, eqTip], { channel: 'amber', width: 1.3, alpha: 0.45, dash: [4, 4], dimSteep: false });
+      eng.drawBeamCurve([gTip, eqTip], { channel: 'amber', width: 1.3, alpha: 0.45, dash: [4, 4], dimSteep: false });
+      eng.drawVectorScreen(oScr[0], oScr[1], eqTip[0], eqTip[1], { channel: 'amber', width: 3.2 });
+      eng.drawTextScreen('qE', eTip[0] + 10, eTip[1] - 10, { font: '500 19px "JetBrains Mono", monospace' });
+      eng.drawTextScreen('mg', gTip[0] - 36, gTip[1] - 4, { font: '500 19px "JetBrains Mono", monospace' });
+      eng.drawTextScreen('F_eq', eqTip[0] + 10, eqTip[1] - 10, {
+        channel: 'amber',
+        font: '600 22px "JetBrains Mono", monospace',
+        scrim: true,
+      });
+    } else if (t < b3) {
+      // Step 2: Virtual opposing velocities +v1 & v2=-v1 at (0,0), with q v1 B balancing F_eq!
+      eng.drawHotSpot(oScr[0], oScr[1], 7.0, 1.0);
+      const v1Tip = eng.w2s(145, 0, cam);
+      const v2Tip = eng.w2s(-145, 0, cam);
+      const fbTip = eng.w2s(0, 130, cam);
+      const feTip = eng.w2s(0, -130, cam);
+      eng.drawVectorScreen(oScr[0], oScr[1], v1Tip[0], v1Tip[1], { channel: 'amber', width: 3.0 });
+      eng.drawVectorScreen(oScr[0], oScr[1], v2Tip[0], v2Tip[1], { channel: 'trace', width: 3.0 });
+      eng.drawVectorScreen(oScr[0], oScr[1], fbTip[0], fbTip[1], { channel: 'trace', width: 2.6 });
+      eng.drawVectorScreen(oScr[0], oScr[1], feTip[0], feTip[1], { channel: 'amber', width: 2.6 });
+      eng.drawTextScreen('+v₁ (配速)', v1Tip[0] - 40, v1Tip[1] + 16, {
+        channel: 'amber',
+        font: '600 20px "Noto Serif SC", serif',
+        scrim: true,
+      });
+      eng.drawTextScreen('v₂ = -v₁', v2Tip[0] - 40, v2Tip[1] + 16, {
+        font: '600 20px "JetBrains Mono", monospace',
+        scrim: true,
+      });
+      eng.drawTextScreen('qv₁B ↑', fbTip[0] + 12, fbTip[1] - 10, { font: '600 20px "JetBrains Mono", monospace' });
+      eng.drawTextScreen('F_eq ↓', feTip[0] + 12, feTip[1] - 12, { channel: 'amber', font: '600 20px "JetBrains Mono", monospace' });
+    } else if (t < b4) {
+      // Step 3: Circular component 2 centered cleanly at (0, -R) starting from (0, 0)
+      const R2 = 110;
+      const c2Scr = eng.w2s(0, -R2, cam);
+      const ang2 = Math.PI * 0.5 - QBM * (t - b3);
+      eng.drawCircleScreen(c2Scr[0], c2Scr[1], R2, { width: 2.4, alpha: 0.9 });
+      eng.drawHotSpot(c2Scr[0], c2Scr[1], 4.0, 0.85, 'amber');
+      const px = R2 * Math.cos(ang2);
+      const py = -R2 + R2 * Math.sin(ang2);
+      const pScr = eng.w2s(px, py, cam);
+      eng.drawHotSpot(pScr[0], pScr[1], 6.5, 1.0);
+      eng.drawVectorScreen(c2Scr[0], c2Scr[1], pScr[0], pScr[1], { channel: 'amber', width: 2.0 });
+      const v2Scr = eng.w2s(px + Math.sin(ang2) * 95, py - Math.cos(ang2) * 95, cam);
+      eng.drawVectorScreen(pScr[0], pScr[1], v2Scr[0], v2Scr[1], { channel: 'hot', width: 2.6 });
+      eng.drawTextScreen('R = mv₂/(qB)', c2Scr[0] + 10, c2Scr[1] - 12, {
+        channel: 'amber',
+        font: '600 19px "JetBrains Mono", monospace',
+        scrim: true,
+      });
+      eng.drawTextScreen('v₂', v2Scr[0] + 10, v2Scr[1] - 10, { channel: 'hot', font: '600 20px "JetBrains Mono", monospace' });
+    } else {
+      // Step 4 & 5: Superposed cycloid trough right below (0, 0) with d_max = 2R & v_max cursor!
+      const vp4 = 125;
+      const R4 = vp4 / QBM; // ~78.1
+      const ox = -Math.PI * R4;
+      const oy = 78;
+      const pts4 = [];
+      const tauMax4 = Math.min(2 * Math.PI / QBM, Math.max(0.4, (t - b4) * 1.1));
+      for (let i = 0; i <= 180; i++) {
+        const tt = (i / 180) * tauMax4;
+        const s = solveCycloidLocal(tt, vp4, 0, 0, QBM);
+        pts4.push(eng.w2s(ox + s.x, oy + s.y, cam));
+      }
+      eng.drawBeamCurve(pts4, { width: 2.8, alpha: 0.96, fadeAge: true });
+      const sNow = solveCycloidLocal(tauMax4, vp4, 0, 0, QBM);
+      const pNow = eng.w2s(ox + sNow.x, oy + sNow.y, cam);
+      eng.drawHotSpot(pNow[0], pNow[1], 6.5, 1.0);
+
+      // Amber extreme measurement d_max = 2R at x = 0 trough
+      const topY = eng.w2s(0, oy, cam);
+      const botY = eng.w2s(0, oy - 2 * R4, cam);
+      const topL = eng.w2s(-170, oy, cam);
+      const topR = eng.w2s(170, oy, cam);
+      eng.drawBeamCurve([topL, topR], { channel: 'amber', width: 1.6, alpha: 0.65, dash: [5, 5], dimSteep: false });
+      eng.drawVectorScreen(topY[0], topY[1], botY[0], botY[1], { channel: 'amber', width: 2.2 });
+      eng.drawVectorScreen(botY[0], botY[1], topY[0], topY[1], { channel: 'amber', width: 2.2 });
+      eng.drawTextScreen('d_max = 2R', topY[0] + 12, (topY[1] + botY[1]) * 0.5 - 12, {
+        channel: 'amber',
+        font: '600 20px "JetBrains Mono", monospace',
+        scrim: true,
+      });
+      const vMaxTip = eng.w2s(110, oy - 2 * R4, cam);
+      eng.drawVectorScreen(botY[0], botY[1], vMaxTip[0], vMaxTip[1], { channel: 'hot', width: 2.6 });
+      eng.drawTextScreen('v_max = v₁ + v₂', botY[0], botY[1] + 20, {
+        channel: 'hot',
+        font: '600 20px "JetBrains Mono", monospace',
+        align: 'center',
+        scrim: true,
+      });
+    }
+
+    eng.drawHud(
+      [
+        { label: 'MODE', value: 'GAOKAO RUBRIC', amber: true },
+        { label: 'STEP', value: `${activeStep} / 4`, amber: true },
+        { label: 'DECOMP', value: 'v₀ = v₁ + v₂' },
+        { label: 'CHECK', value: 'qB/m = 1.60 s⁻¹' },
+      ],
+      '500 ms/div',
+      '0.80 m/div',
       t >= meta.poweroff[0] ? 'OFF' : 'RUN'
     );
   }
@@ -1300,6 +1506,7 @@
     S07: renderS07,
     S08: renderS08,
     S09: renderS09,
+    S10: renderS10,
   };
 
   window.renderPhysicsFrame = function (eng, t, meta) {

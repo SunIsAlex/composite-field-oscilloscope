@@ -3,10 +3,10 @@ window.__BEATS_DATA__ = {
   "width": 1920,
   "height": 1080,
   "fps": 30,
-  "duration": 356.175,
+  "duration": 433.76,
   "poweroff": [
-    355.225,
-    355.945
+    432.81,
+    433.53
   ],
   "bpm": 96,
   "scenes": {
@@ -44,7 +44,11 @@ window.__BEATS_DATA__ = {
     },
     "S09": {
       "start": 337.344,
-      "end": 356.175
+      "end": 355.175
+    },
+    "S10": {
+      "start": 355.175,
+      "end": 433.76
     }
   },
   "beats": [
@@ -753,7 +757,7 @@ window.__BEATS_DATA__ = {
       "id": "s09_02",
       "scene": "S09",
       "start": 346.747,
-      "end": 356.175,
+      "end": 355.175,
       "voice_start": 346.997,
       "voice_end": 354.725,
       "voice_dur": 7.728,
@@ -763,9 +767,125 @@ window.__BEATS_DATA__ = {
         "理解线性无关与特解叠加，复合场便彻底透明。"
       ],
       "formula_key": "eq_s09_master",
+      "cues": []
+    },
+    {
+      "id": "s10_01",
+      "scene": "S10",
+      "start": 355.175,
+      "end": 371.328,
+      "voice_start": 355.625,
+      "voice_end": 370.978,
+      "voice_dur": 15.353,
+      "wav": "build/tts_cache/s10_01.wav",
+      "subtitles": [
+        "考场落地：把微积分特解翻译成“配速法”满分书面四步！",
+        "一、合恒力：列 $\\mathbf{F}_{\\mathrm{eq}}=q\\mathbf{E}+m\\mathbf{g}$（纯电场 $F_{\\mathrm{eq}}=qE$），写明大小与方向。"
+      ],
+      "formula_key": "eq_s10_step1",
       "cues": [
         {
-          "t": 351.197,
+          "t": 355.625,
+          "type": "cut"
+        },
+        {
+          "t": 358.425,
+          "type": "tick"
+        }
+      ]
+    },
+    {
+      "id": "s10_02",
+      "scene": "S10",
+      "start": 371.328,
+      "end": 388.778,
+      "voice_start": 371.578,
+      "voice_end": 388.428,
+      "voice_dur": 16.85,
+      "wav": "build/tts_cache/s10_02.wav",
+      "subtitles": [
+        "二、配平衡：设 $\\mathbf{v}_0=\\mathbf{v}_1+\\mathbf{v}_2$（静止释放写“引入等大反向 $\\mathbf{v}_1,-\\mathbf{v}_1$”），",
+        "列 $qv_1B=F_{\\mathrm{eq}}\\Rightarrow v_1=\\frac{F_{\\mathrm{eq}}}{qB}$，注明“分运动一做匀速直线运动”。"
+      ],
+      "formula_key": "eq_s10_step2",
+      "cues": [
+        {
+          "t": 373.978,
+          "type": "cursor"
+        },
+        {
+          "t": 377.778,
+          "type": "bell_mid"
+        }
+      ]
+    },
+    {
+      "id": "s10_03",
+      "scene": "S10",
+      "start": 388.778,
+      "end": 406.63,
+      "voice_start": 389.028,
+      "voice_end": 406.28,
+      "voice_dur": 17.252,
+      "wav": "build/tts_cache/s10_03.wav",
+      "subtitles": [
+        "三、算圆周：求出剩余速度 $\\mathbf{v}_2=\\mathbf{v}_0-\\mathbf{v}_1$，列 $qv_2B=m\\frac{v_2^2}{R}$，",
+        "解得 $R=\\frac{mv_2}{qB}$、$T=\\frac{2\\pi m}{qB}$，注明“分运动二做匀速圆周运动”。"
+      ],
+      "formula_key": "eq_s10_step3",
+      "cues": [
+        {
+          "t": 391.228,
+          "type": "blip"
+        },
+        {
+          "t": 395.528,
+          "type": "bell_hi"
+        }
+      ]
+    },
+    {
+      "id": "s10_04",
+      "scene": "S10",
+      "start": 406.63,
+      "end": 422.886,
+      "voice_start": 406.88,
+      "voice_end": 422.486,
+      "voice_dur": 15.606,
+      "wav": "build/tts_cache/s10_04.wav",
+      "subtitles": [
+        "四、叠极值：合速度极值 $v_{\\max}=v_1+v_2$、$v_{\\min}=|v_1-v_2|$；",
+        "静止释放沿等效场最大偏距 $d_{\\max}=2R=\\frac{2mF_{\\mathrm{eq}}}{q^2 B^2}$。"
+      ],
+      "formula_key": "eq_s10_step4",
+      "cues": [
+        {
+          "t": 408.48,
+          "type": "cursor"
+        },
+        {
+          "t": 412.08,
+          "type": "bell_chord"
+        }
+      ]
+    },
+    {
+      "id": "s10_05",
+      "scene": "S10",
+      "start": 422.886,
+      "end": 433.76,
+      "voice_start": 423.136,
+      "voice_end": 432.31,
+      "voice_dur": 9.174,
+      "wav": "build/tts_cache/s10_05.wav",
+      "subtitles": [
+        "考场口诀：合恒力 → 配平衡 → 算圆周 → 叠极值；",
+        "简练步骤的背后，正是线性微分方程叠加原理的完整逻辑。"
+      ],
+      "formula_key": "eq_s10_step4",
+      "cues": [
+        {
+          "t": 428.336,
           "type": "poweroff"
         }
       ]
