@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>复合场粒子运动 · 示波器解构</title>
+  <style>
+    @font-face {
+      font-family: 'JetBrains Mono';
+      src: url('fonts/JetBrainsMono-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'STIX Two Text';
+      src: url('fonts/STIXTwoText-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'STIX Two Text';
+      src: url('fonts/STIXTwoText-Italic-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'Noto Serif SC';
+      src: url('fonts/NotoSerifSC-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: block;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #010402;
+    }
+    canvas {
+      display: block;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scope" width="1920" height="1080"></canvas>
+
+  <script src="beats_data.js"></script>
+  <script src="latex_svgs.js"></script>
+  <script src="oscilloscope_engine.js"></script>
+  <script src="scenes_physics.js"></script>
+  <script>
+    (function () {
+      const meta = window.__BEATS_DATA__;
+      window.__VIDEO_META__ = {
+        width: meta.width || 1920,
+        height: meta.height || 1080,
+        fps: meta.fps || 30,
+        duration: meta.duration,
+      };
+
+      const canvas = document.getElementById('scope');
+      const eng = new window.PhosphorEngine(canvas);
+
+      const readyPromise = (async () => {
+        await document.fonts.ready;
+        await eng.preloadFormulas(window.__LATEX_SVGS__);
+      })();
+
+      window.__seekTo = async function (timeSec) {
+        await readyPromise;
+        const t = Math.max(0, Math.min(meta.duration, Number(timeSec) || 0));
+        window.renderPhysicsFrame(eng, t, meta);
+        return true;
+      };
+
+      // Render initial frame cleanly for browser preview
+      readyPromise.then(() => {
+        window.renderPhysicsFrame(eng, 6.0, meta);
+      });
+    })();
+  </script>
+</body>
+</html>

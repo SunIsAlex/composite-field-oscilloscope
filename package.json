@@ -1,0 +1,9 @@
+{
+  "name": "composite-field-oscilloscope",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "mathjax-full": "^3.2.2"
+  }
+}
