@@ -230,14 +230,13 @@
     const b3 = bs[2].voice_start;
     const b4 = bs[3].voice_start;
 
-    const cam = { cx: 0, cy: 0, zoom: 1.05, rotDeg: 0, sx: W * 0.52, sy: H * 0.54 };
+    const cam = { cx: 0, cy: 0, zoom: 1.05, rotDeg: 0, sx: W * 0.44, sy: H * 0.54 };
     eng.drawGraticule(cam, 1.0);
-    drawBFieldCrosses(eng, cam, -480, 480, -320, 320, 125, 0.22);
+    drawBFieldCrosses(eng, cam, -480, 560, -320, 320, 125, 0.22);
 
-    // NO pre-drawn circle! Particle stays in center-left local snapshot OR traces tiny short local curvature probe
-    // oscillating gently in instantaneous direction so the student sees v perp F_B without assuming global geometry!
-    const px = -140;
-    const py = -10;
+    // NO pre-drawn circle! Particle sits at coordinate origin (0, 0) where v and F_B act instantaneously
+    const px = 0;
+    const py = 0;
     const ang = 0.55 + 0.35 * Math.sin(lt * 0.9);
     const speedMag = 240;
     const vx = speedMag * Math.cos(ang);
@@ -296,7 +295,7 @@
     // When discussing components (b2+), show velocity coordinate decomposition box on right side!
     if (t >= b2) {
       const decA = easeOutCubic((t - b2) / 0.8);
-      const axO = [220, -40];
+      const axO = [360, -30];
       const aoS = eng.w2s(axO[0], axO[1], cam);
       const vxS = eng.w2s(axO[0] + vx * 0.65, axO[1], cam);
       const vyS = eng.w2s(axO[0], axO[1] + vy * 0.65, cam);
@@ -442,22 +441,22 @@
       const tau = t - b5;
       const uRev = easeOutCubic(tau / 5.2);
       const ang = QBM * tau - Math.PI * 0.5;
-      const cCenter = eng.w2s(-40, -15, cam);
+      const cCenter = eng.w2s(0, 0, cam);
 
-      // Ghost reference circle + traced glowing arc from math integral z(t)
+      // Ghost reference circle + traced glowing arc from math integral z(t) centered strictly at (0, 0)
       eng.drawCircleScreen(cCenter[0], cCenter[1], R * cam.zoom, { width: 1.3, alpha: 0.25, dash: [5, 7] });
       const arcPts = [];
       const maxAngle = Math.PI * 2.15 * uRev;
       for (let i = 0; i <= 140; i++) {
         const a = -Math.PI * 0.5 + (i / 140) * maxAngle;
-        arcPts.push(eng.w2s(-40 + R * Math.cos(a), -15 + R * Math.sin(a), cam));
+        arcPts.push(eng.w2s(R * Math.cos(a), R * Math.sin(a), cam));
       }
       if (arcPts.length >= 2) {
         eng.drawBeamCurve(arcPts, { width: 2.9, alpha: 0.98, fadeAge: true });
       }
       const nowAng = -Math.PI * 0.5 + maxAngle;
-      const px = -40 + R * Math.cos(nowAng);
-      const py = -15 + R * Math.sin(nowAng);
+      const px = R * Math.cos(nowAng);
+      const py = R * Math.sin(nowAng);
       const pScr = eng.w2s(px, py, cam);
       eng.drawHotSpot(pScr[0], pScr[1], 7.0, 1.0);
 
@@ -535,12 +534,12 @@
     const cam = { cx: 0, cy: 0, zoom: 1.0, rotDeg: 0, sx: W * 0.5, sy: H * 0.54 };
     eng.drawGraticule(cam, 0.85);
 
-    const divTop = eng.w2s(-70, 320, cam);
-    const divBot = eng.w2s(-70, -320, cam);
+    const divTop = eng.w2s(-80, 320, cam);
+    const divBot = eng.w2s(-80, -320, cam);
     eng.drawBeamCurve([divTop, divBot], { channel: 'ui', width: 1.8, alpha: 0.5, dash: [8, 8], dimSteep: false });
 
-    // LEFT: 2D vectors collinear vs spanning plane
-    const vOrigin = [-360, -25];
+    // LEFT: 2D vectors collinear vs spanning plane (origin aligned cleanly on X axis)
+    const vOrigin = [-370, 0];
     const voScr = eng.w2s(vOrigin[0], vOrigin[1], cam);
     const spanBlend = easeInOutCubic((t - b3) / 1.5);
     const dirA = [Math.cos(0.45), Math.sin(0.45)];
@@ -584,10 +583,10 @@
       font: '500 22px "JetBrains Mono", monospace',
     });
 
-    // RIGHT: cos((qB/m)t) vs sin((qB/m)t) + Amber Cursor Check
-    const wx0 = 10;
-    const wx1 = 560;
-    const wyCenter = -20;
+    // RIGHT: cos((qB/m)t) vs sin((qB/m)t) + Amber Cursor Check (t=0 aligned strictly to axis origin (0,0))
+    const wx0 = 0;
+    const wx1 = 550;
+    const wyCenter = 0;
     const amp = 145;
     const phaseEnd = Math.PI * 2.4;
 
@@ -689,7 +688,15 @@
     const b3 = bs[2].voice_start;
     const b4 = bs[3].voice_start;
 
-    const cam = { cx: 0, cy: 0, zoom: 1.0, rotDeg: 0, sx: W * 0.52, sy: H * 0.54 };
+    // Shift screen projection slightly right when nonlinear left comparison panel is active,
+    // while keeping phaseOrigin strictly locked at coordinate axis cross (0, 0)!
+    let sxShift = 0.54;
+    if (t >= b2 && t < b3 + 0.4) {
+      const inU = easeInOutCubic((t - b2) / 0.6);
+      const outU = t >= b3 ? easeInOutCubic((t - b3) / 0.4) : 0;
+      sxShift = lerp(0.54, 0.65, inU * (1 - outU));
+    }
+    const cam = { cx: 0, cy: 0, zoom: 1.0, rotDeg: 0, sx: W * sxShift, sy: H * 0.54 };
     eng.drawGraticule(cam, 0.9);
 
     if (t < b2) {
@@ -712,7 +719,7 @@
       const ptsDistort = [];
       for (let i = 0; i <= 150; i++) {
         const f = i / 150;
-        const wx = lerp(-560, -140, f);
+        const wx = lerp(-760, -340, f);
         const ph = f * Math.PI * 3.0;
         const linSum = 0.7 * Math.cos(ph) + 0.7 * Math.sin(ph);
         const crossErr = 0.98 * Math.cos(ph) * Math.sin(ph);
@@ -721,8 +728,8 @@
       }
       eng.drawBeamCurve(ptsClean, { width: 2.3, alpha: 0.9 * nlAlpha });
       eng.drawBeamCurve(ptsDistort, { channel: 'amber', width: 2.3, alpha: 0.9 * nlAlpha });
-      const l1 = eng.w2s(-560, 155, cam);
-      const l2 = eng.w2s(-560, -42, cam);
+      const l1 = eng.w2s(-760, 155, cam);
+      const l2 = eng.w2s(-760, -42, cam);
       eng.drawTextScreen('线性叠加：C₁L(y₁)+C₂L(y₂) = 0  ✓', l1[0], l1[1], {
         font: '500 22px "Noto Serif SC", serif',
         alpha: nlAlpha,
@@ -758,7 +765,7 @@
       lockState = u > 0.92 ? 'LOCKED ON v₀ ✓' : 'TUNING C₁ & C₂';
     }
 
-    const phaseOrigin = t >= b2 && t < b3 ? [260, -20] : [80, -20];
+    const phaseOrigin = [0, 0];
     const poScr = eng.w2s(phaseOrigin[0], phaseOrigin[1], cam);
     const scaleP = 115;
 
@@ -822,7 +829,8 @@
     const b2 = bs[1].voice_start;
     const b3 = bs[2].voice_start;
 
-    const cam = { cx: 80, cy: -35, zoom: 1.0, rotDeg: 0, sx: W * 0.52, sy: H * 0.53 };
+    const camShift = t < b2 ? 0 : easeInOutCubic((t - b2) / 1.2);
+    const cam = { cx: lerp(0, 80, camShift), cy: lerp(0, -35, camShift), zoom: 1.0, rotDeg: 0, sx: W * 0.52, sy: H * 0.53 };
     eng.drawGraticule(cam, 1.0);
     drawBFieldCrosses(eng, cam, -450, 650, -350, 300, 125, 0.20);
     drawFieldLinesAmber(eng, cam, -90, 130, 0.25 * easeOutCubic(lt / 1.2));
@@ -831,10 +839,9 @@
     const R = vp / QBM;
 
     if (t < b2) {
-      // Beat 1: ODE setup ONLY (no cycloid, no balanced pace velocity yet!)
-      // Instantaneous particle with two external force vectors q(v x B) and qE
-      const px = 40;
-      const py = 10;
+      // Beat 1: ODE setup ONLY (particle strictly at axis intersection (0, 0))
+      const px = 0;
+      const py = 0;
       const pScr = eng.w2s(px, py, cam);
       eng.drawHotSpot(pScr[0], pScr[1], 7.5, 1.0);
       const vTip = eng.w2s(px + 135, py + 55, cam);
